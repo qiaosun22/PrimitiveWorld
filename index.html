@@ -1,1 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Learning Primitive Embodied World Models: 
+    Towards Scalable Robotic Learning</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!--  <script src="https://cdn.tailwindcss.com"></script>-->
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f9fafb;
+      color: #111827;
+    }
+    .header-gradient {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+    .feature-border {
+      border-left: 4px solid #8b5cf6;
+    }
+    .badge {
+      display: inline-block; padding: 0.25em 0.6em; border-radius: 9999px;
+      font-size: 0.75em; font-weight: 500;
+    }
+    .gif-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.5rem;
+      padding: 0;
+      list-style: none;
+    }
+    .gif-item {
+      overflow: hidden;
+      border-radius: 0.75rem;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      background-color: white;
+      transition: all 0.3s ease;
+    }
+    .gif-item:hover {
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+    .gif-item img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .section-title {
+      @apply text-3xl font-bold text-center mb-12 text-gray-800;
+    }
+  </style>
+</head>
+<body class="min-h-screen">
 
+  <!-- Navbar -->
+  <nav class="bg-white shadow-sm border-b">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16 items-center">
+        <div class="flex items-center">
+          <span class="text-2xl font-bold bg-gradient-to-r from-purple-600 to-blue-500 bg-clip-text text-transparent">PrimitiveWorld</span>
+        </div>
+        <div class="hidden md:flex space-x-8">
+          <a href="#overview" class="text-gray-700 hover:text-purple-600 font-medium">Overview</a>
+          <a href="#method" class="text-gray-700 hover:text-purple-600 font-medium">Method</a>
+          <a href="#results" class="text-gray-700 hover:text-purple-600 font-medium">Results</a>
+          <a href="#data" class="text-gray-700 hover:text-purple-600 font-medium">Data</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="header-gradient text-white py-16 px-6">
+    <div class="max-w-7xl mx-auto text-center">
+      <h1 class="text-4xl md:text-6xl font-bold mb-6 leading-tight">
+        Learning Primitive Embodied World Models
+        
+      </h1>
+      <p class="text-xl md:text-2xl opacity-90 mb-8 max-w-4xl mx-auto">
+        Towards Scalable Robotic Learning
+      </p>
+      <div class="flex flex-wrap justify-center gap-4 text-sm">
+<!--    <span class="badge bg-white bg-opacity-20 text-white">NeurIPS 2025</span>-->
+        <span class="badge bg-white bg-opacity-20 text-white">Video Diffusion</span>
+        <span class="badge bg-white bg-opacity-20 text-white">Action Primitives</span>
+        <span class="badge bg-white bg-opacity-20 text-white">VLM + World Model</span>
+      </div>
+      <div class="mt-10 flex flex-wrap justify-center gap-4">
+        <a href="https://arxiv.org/pdf/2508.20840" class="bg-white text-purple-700 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition">
+          📄 Paper
+        </a>
+        <a href="#demo" class="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-purple-700 transition">
+          ▶️ Demo
+        </a>
+        <a href="https://github.com/qiaosun22/PrimitiveWorld/" class="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-purple-700 transition">
+          💾 GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Quote -->
+  <section class="bg-gray-50 py-8">
+    <div class="max-w-4xl mx-auto px-6 text-center">
+      <blockquote class="text-lg italic text-gray-600">
+        “We can only see a short distance ahead, but we can see plenty there that needs to be done.”
+      </blockquote>
+      <p class="mt-2 text-gray-500">— Alan Turing</p>
+    </div>
+  </section>
+
+  <!-- Overview -->
+  <section id="overview" class="py-16 px-6">
+    <div class="max-w-7xl mx-auto">
+      <h2 class="text-3xl font-bold text-center mb-12">Overview</h2>
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="bg-white p-8 rounded-xl shadow-md card-hover feature-border">
+          <h3 class="text-xl font-bold mb-4 text-purple-700">🧠 Cerebro-Cerebellar Hierarchy</h3>
+          <p class="text-gray-600">We decouple high-level planning (VLM as "cerebrum") from low-level dynamics modeling (PEWM as "cerebellum"), enabling modular, scalable, and real-time embodied intelligence.</p>
+        </div>
+        <div class="bg-white p-8 rounded-xl shadow-md card-hover feature-border">
+          <h3 class="text-xl font-bold mb-4 text-purple-700">⚡ Real-Time Generation</h3>
+          <p class="text-gray-600">Our causal distillation achieves <strong>12 FPS video generation</strong> on a single GPU, making it suitable for real robot control loops.</p>
+        </div>
+        <div class="bg-white p-8 rounded-xl shadow-md card-hover feature-border">
+          <h3 class="text-xl font-bold mb-4 text-purple-700">🧩 Compositional Generalization</h3>
+          <p class="text-gray-600">Zero-shot success on unseen (predicate, object) combinations via primitive recombination, enabling flexible task execution.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Full-Width Image Section -->
+  <section class="py-16">
+    <div class="max-w-7xl mx-auto px-6">
+      <!-- Introduction Text - Justified -->
+      <div class="mb-16">
+        <h2 class="text-3xl font-bold text-center text-gray-900 mb-6">Data Philosophy</h2>
+        <p class="text-lg text-gray-600 leading-relaxed text-justify">
+          Our approach is rooted in a fundamental observation about embodied intelligence: 
+          <strong>data determines generalization</strong>. In high-dimensional, continuous robotic control spaces, 
+          the scarcity of real-world interaction data severely limits model expressivity and transferability. 
+          Unlike language or vision models trained on internet-scale data, embodied agents face a "data desert"—sparse, 
+          expensive to collect, and often non-i.i.d.
+        </p>
+        <p class="text-lg text-gray-600 leading-relaxed text-justify mt-4">
+          This leads to a critical bottleneck: without sufficient coverage of state-action trajectories, 
+          even powerful diffusion models fail to generalize beyond training distributions. 
+          We argue that <strong>compositionality through primitives</strong> is the key to breaking this barrier—
+          enabling rich behavior from limited data by recombining learned skills.
+        </p>
+      </div>
+      
+      <!-- First Image: Data Efficiency -->
+      <div class="mb-12">
+        <img 
+          src="figures/fig-data_efficiency.pdf" 
+          alt="Data efficiency analysis across embodied AI methods" 
+          class="w-full h-auto rounded-lg shadow-xl border border-gray-200"
+        />
+        <p class="text-center text-gray-500 mt-4 text-lg">
+          Figure: PrimitiveWorld achieves higher data efficiency by decomposing complex tasks into reusable action primitives, 
+          reducing the need for exhaustive task-specific data collection.
+        </p>
+      </div>
+      
+      <!-- Transition Text - Justified -->
+      <div class="mb-12">
+        <p class="text-lg text-gray-600 leading-relaxed text-justify">
+          By modeling short-horizon dynamics within primitive-conditioned world models, 
+          we decouple skill learning from planning. This enables <strong>zero-shot composition</strong>—
+          executing unseen task combinations by reusing learned motion priors. 
+          As shown below, this architectural choice unlocks strong generalization even in low-data regimes.
+        </p>
+      </div>
+      
+      <!-- Second Image: Generalization -->
+      <div class="mb-8">
+        <img 
+          src="figures/fig-generalization.pdf" 
+          alt="Generalization performance of diffusion-based world models" 
+          class="w-full h-auto rounded-lg shadow-xl border border-gray-200"
+        />
+        <p class="text-center text-gray-500 mt-4 text-lg">
+          Figure: Generalization in Diffusion Models. PrimitiveWorld outperforms end-to-end approaches 
+          on unseen (predicate, object) combinations, demonstrating compositional reasoning enabled by structured world modeling.
+        </p>
+      </div>
+      
+      <!-- Closing Insight - Italic & Centered for Emphasis -->
+      <div class="text-center max-w-3xl mx-auto">
+        <p class="text-lg font-medium text-gray-800 italic">
+          “Structure your model where data is scarce, and let it learn where data is abundant.”
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Method -->
+  <section id="method" class="bg-gray-50 py-16 px-6">
+    <div class="max-w-7xl mx-auto">
+      <h2 class="text-3xl font-bold text-center mb-12">Methodology</h2>
+      <div class="grid lg:grid-cols-2 gap-12 items-center">
+        <div>
+          <h3 class="text-2xl font-bold mb-6">Cerebro-Cerebellar Architecture</h3>
+          <ul class="space-y-4 text-gray-700">
+            <li class="flex items-start">
+              <span class="text-purple-600 mr-3">🧠</span>
+              <strong>VLM Planner ("Cerebrum")</strong>: Decomposes tasks into primitive sequences using natural language.
+            </li>
+            <li class="flex items-start">
+              <span class="text-purple-600 mr-3">🦴</span>
+              <strong>PEWM ("Cerebellum")</strong>: Generates realistic short-horizon video rollouts conditioned on start-goal heatmaps.
+            </li>
+            <li class="flex items-start">
+              <span class="text-purple-600 mr-3">🎯</span>
+              <strong>SGG Guidance</strong>: Start-Goal heatmap provides spatial priors for precise control.
+            </li>
+            <li class="flex items-start">
+              <span class="text-purple-600 mr-3">🔁</span>
+              <strong>Closed-Loop Execution</strong>: VLM iteratively queries PEWM for next primitive execution.
+            </li>
+          </ul>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-lg">
+          <img src="figures/fig-framework.pdf" alt="Cerebro-Cerebellar Architecture" class="w-full rounded-lg">
+          <p class="text-center text-sm text-gray-500 mt-2">Schematic of the hierarchical control system</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <!-- Architecture Section -->
+  <section class="py-16 px-6">
+    <div class="max-w-7xl mx-auto">
+      <h2 class="text-3xl font-bold text-center mb-12">System Architecture</h2>
+      <!--  <h2 class="section-title">System Architecture</h2>-->
+      <div class="bg-white p-8 rounded-2xl shadow-lg">
+        <h3 class="text-2xl font-bold mb-6 text-center">Cerebro-Cerebellar Hierarchy</h3>
+        <div class="grid lg:grid-cols-3 gap-8 mb-12">
+          <div class="text-center p-6">
+            <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <span class="text-2xl">🧠</span>
+            </div>
+            <h4 class="text-xl font-bold mb-2">VLM Planner (Cerebrum)</h4>
+            <p class="text-gray-600">Decomposes high-level tasks into primitive sequences using natural language reasoning.</p>
+          </div>
+          <div class="text-center p-6">
+            <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <span class="text-2xl">🦾</span>
+            </div>
+            <h4 class="text-xl font-bold mb-2">PEWM (Cerebellum)</h4>
+            <p class="text-gray-600">Generates realistic short-horizon video rollouts conditioned on start-goal heatmaps.</p>
+          </div>
+          <div class="text-center p-6">
+            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <span class="text-2xl">🎯</span>
+            </div>
+            <h4 class="text-xl font-bold mb-2">SGG Guidance</h4>
+            <p class="text-gray-600">Start-Goal heatmap provides spatial priors for precise control and closed-loop execution.</p>
+          </div>
+        </div>
+        
+        <div class="bg-gray-50 rounded-xl p-8">
+          <h4 class="text-lg font-bold mb-4">Execution Workflow:</h4>
+          <ol class="list-decimal list-inside space-y-3 text-gray-700">
+            <li>VLM planner decomposes "Pick up yellow tape measure" into sequence: <em>approach object → close gripper → lift</em></li>
+            <li>For continuous 6-DoF motions, current observation is sent to PEWM for video generation</li>
+            <li>Generated video frames are processed by Gen6D to extract end-effector trajectory</li>
+            <li>For discrete gripper actions (open/close), commands are executed symbolically without video generation</li>
+            <li>Robot executes trajectory, and system iterates to the next primitive</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  
+
+<!-- Data Efficiency -->
+  <!--  <section id="data" class="py-16 px-6">-->
+<!--<div class="max-w-7xl mx-auto">-->
+<!--  <h2 class="text-3xl font-bold text-center mb-12">Data Collection & Efficiency</h2>-->
+<!--  <div class="grid lg:grid-cols-2 gap-12 items-center">-->
+<!--    <div class="bg-white p-6 rounded-xl shadow-lg">-->
+<!--      <img src="figures/fig-environment.jpeg" alt="Multi-view data collection" class="w-full rounded-lg">-->
+<!--      <p class="text-center text-sm text-gray-500 mt-2">5 RealSense cameras capture full-arm embodiment</p>-->
+<!--    </div>-->
+<!--    <div>-->
+<!--      <h3 class="text-2xl font-bold mb-6">Hybrid Sim-Real Dataset</h3>-->
+<!--      <ul class="space-y-4 text-gray-700">-->
+<!--        <li><strong>78 High-Quality Primitives</strong>: pick, place, open, close, push, pull, etc.</li>-->
+<!--        <li><strong>5-View Synchronization</strong>: Full robot embodiment in view for robust training.</li>-->
+<!--        <li><strong>5× Annotation Efficiency</strong>: One instruction labels all 5 views simultaneously.</li>-->
+<!--        <li><strong>Sim-Real Hybrid</strong>: Real-world data + simulation augmentation for scalability.</li>-->
+<!--        <li><strong>Manual Collection</strong>: All data collected by co-authors for maximum quality.</li>-->
+<!--      </ul>-->
+<!--    </div>-->
+<!--  </div>-->
+<!--</div>-->
+<!--  </section>-->
+
+  <!-- Results -->
+  <section id="results" class="bg-gray-50 py-16 px-6">
+    <div class="max-w-7xl mx-auto">
+      <h2 class="text-3xl font-bold text-center mb-12">Quantitative Results</h2>
+
+      <!-- RLBench Table -->
+      <div class="mb-12 bg-white p-8 rounded-xl shadow-md overflow-x-auto">
+        <h3 class="text-xl font-bold mb-6">Table: Success Rates on RLBench Tasks (%)</h3>
+        <table class="min-w-full border-collapse">
+          <thead>
+            <tr class="border-b">
+              <th class="text-left py-3 px-4 font-semibold">Method</th>
+              <th class="text-center py-3 px-4 font-semibold">Close Box</th>
+              <th class="text-center py-3 px-4 font-semibold">Open Drawer</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-b hover:bg-gray-50">
+              <td class="py-3 px-4">Image-BC <sup>[1]</sup></td>
+              <td class="text-center">62</td>
+              <td class="text-center">58</td>
+            </tr>
+            <tr class="border-b hover:bg-gray-50">
+              <td class="py-3 px-4">UniPi <sup>[2]</sup></td>
+              <td class="text-center">71</td>
+              <td class="text-center">69</td>
+            </tr>
+            <tr class="border-b hover:bg-gray-50">
+              <td class="py-3 px-4">4DWM <sup>[3]</sup></td>
+              <td class="text-center">76</td>
+              <td class="text-center">73</td>
+            </tr>
+            <tr class="border-b font-bold bg-purple-50">
+              <td class="py-3 px-4">PrimitiveWorld (Ours)</td>
+              <td class="text-center text-green-600">89</td>
+              <td class="text-center text-green-600">85</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="text-sm text-gray-500 mt-4">
+          <sup>[1]</sup> Jang et al., 2022 | <sup>[2]</sup> Du et al., 2023 | <sup>[3]</sup> Zhen et al., 2025
+        </p>
+      </div>
+
+      <!-- Efficiency Comparison -->
+<!--  <div class="bg-white p-8 rounded-xl shadow-md">-->
+      <div class="mb-12 bg-white p-8 rounded-xl shadow-md overflow-x-auto">
+<!--    <h3 class="text-2xl font-bold mb-6 text-center">Table: Video Generation Efficiency</h3>-->
+<!--    <h3 class="text-2xl font-bold mb-6">Table: Video Generation Efficiency</h3>-->
+        <h3 class="text-xl font-bold mb-6">Table: Video Generation Efficiency</h3>
+        <p class="text-center text-gray-600 mb-6">Performance on A100 GPUs</p>
+        <table class="min-w-full border-collapse">
+          <thead>
+            <tr class="border-b-2 border-gray-300">
+              <th class="text-left py-4 px-6 font-bold text-lg">Model</th>
+              <th class="text-center py-4 px-6 font-bold text-lg">Resolution</th>
+              <th class="text-center py-4 px-6 font-bold text-lg">VRAM (A100)</th>
+              <th class="text-center py-4 px-6 font-bold text-lg">FPS</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-b hover:bg-gray-50 transition-colors">
+              <td class="py-4 px-6 text-lg">Hunyuan I2V</td>
+              <td class="text-center py-4 px-6">480p</td>
+              <td class="text-center py-4 px-6">60–79 GB</td>
+              <td class="text-center py-4 px-6 text-red-600">0.027</td>
+            </tr>
+            <tr class="border-b hover:bg-gray-50 transition-colors">
+              <td class="py-4 px-6 text-lg">Pika</td>
+              <td class="text-center py-4 px-6">576x1024</td>
+              <td class="text-center py-4 px-6">50–70 GB</td>
+              <td class="text-center py-4 px-6 text-red-600">0.15</td>
+            </tr>
+            <tr class="border-b hover:bg-gray-50 transition-colors">
+              <td class="py-4 px-6 text-lg">SVD</td>
+              <td class="text-center py-4 px-6">576x1024</td>
+              <td class="text-center py-4 px-6">40–60 GB</td>
+              <td class="text-center py-4 px-6 text-orange-600">2.3</td>
+            </tr>
+            <tr class="bg-gradient-to-r from-blue-50 to-indigo-50 font-bold">
+              <td class="py-4 px-6 text-lg">PrimitiveWorld (Ours)</td>
+              <td class="text-center py-4 px-6">480p</td>
+              <td class="text-center py-4 px-6">22 GB</td>
+              <td class="text-center py-4 px-6 text-green-700 text-xl">12</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+<!--</div>-->
+<!--  </section>-->
+  
+
+
+      <!-- 6DoF Pose Estimation -->
+      <div class="bg-white p-8 rounded-xl shadow-md">
+        <h3 class="text-xl font-bold mb-6">Table: 6DoF Pose Estimation Accuracy (Success Rate)</h3>
+        <table class="min-w-full border-collapse">
+          <thead>
+            <tr class="border-b">
+              <th class="text-left py-3 px-4 font-semibold">Method</th>
+              <th class="text-center py-3 px-4 font-semibold">Success Rate ↑</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-b hover:bg-gray-50">
+              <td class="py-3 px-4">Gen6D (baseline)</td>
+              <td class="text-center">5/10</td>
+            </tr>
+            <tr class="border-b hover:bg-gray-50">
+              <td class="py-3 px-4">+ Motion Masking</td>
+              <td class="text-center">8/10</td>
+            </tr>
+            <tr class="border-b hover:bg-gray-50">
+              <td class="py-3 px-4">+ Motion Masking + Outlier Removal</td>
+              <td class="text-center">9/10</td>
+            </tr>
+            <tr class="border-b font-bold bg-green-50">
+              <td class="py-3 px-4">Full (All + Temporal Filtering)</td>
+              <td class="text-center text-green-600">10/10</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Video Samples -->
+  <section class="py-16 px-6">
+    <div class="max-w-7xl mx-auto">
+      <h2 class="text-3xl font-bold text-center mb-12">Qualitative Results</h2>
+      <p class="text-center text-gray-600 mb-8">Generated video rollouts for primitive actions</p>
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Simulated Samples -->
+        <div class="bg-white p-4 rounded-xl shadow-md">
+          <img src="data/imageData (35).gif" alt="Sim Pick" class="w-full rounded-lg">
+          <p class="text-center mt-2 text-sm">Simulation: Pick Object</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-md">
+          <img src="data/imageData (61).gif" alt="Sim Open" class="w-full rounded-lg">
+          <p class="text-center mt-2 text-sm">Simulation: Open Drawer</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-md">
+          <img src="data/imageData (53).gif" alt="Sim Push" class="w-full rounded-lg">
+          <p class="text-center mt-2 text-sm">Simulation: Open the pot lid</p>
+        </div>
+        <!-- Real Samples -->
+        <div class="bg-white p-4 rounded-xl shadow-md">
+          <img src="data/imageData (36).gif" alt="Real Pick" class="w-full rounded-lg">
+          <p class="text-center mt-2 text-sm">Real World: Pick Tape</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-md">
+          <img src="data/imageData (49).gif" alt="Real Open" class="w-full rounded-lg">
+          <p class="text-center mt-2 text-sm">Simulation: Open Box</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-md">
+          <img src="data/imageData (65).gif" alt="Real Pull" class="w-full rounded-lg">
+          <p class="text-center mt-2 text-sm">Real World: Pick Tape</p>
+        </div>
+      </div>
+    </div>
+<!--  </section>-->
+
+  <!-- Generated Videos Section -->
+<!--  <section id="videos" class="py-16 px-6">-->
+    <div class="max-w-7xl mx-auto">
+<!--  <h2 class="section-title">Generated Embodied Videos</h2>-->
+      
+<!--  <p class="text-center text-gray-600 mb-8">More Qualitative results from our Primitive-Enabled World Model</p>-->
+      <p class="text-center text-gray-600 mb-8 mt-8">More Qualitative results from our Primitive-Enabled World Model</p>
+
+      <ul class="gif-grid" id="gifGrid">
+        <!-- GIF items will be inserted here by JavaScript -->
+      </ul>
+    </div>
+  </section>
+
+
+  <section class="py-16">
+    <div class="max-w-7xl mx-auto">
+      <!-- Sim-Real Hybrid Comparison -->
+      <div class="mt-20 bg-white p-8 rounded-2xl shadow-lg">
+        <h3 class="text-2xl font-bold text-center mb-8">Ablation on Sim-Real Hybrid Strategy</h3>
+        <p class="text-gray-600 mb-8">The first row shows results with Sim-Real Hybrid, which produces more coherent and realistic frames than the second row (without Sim-Real Hybrid).</p>
+        <div class="grid md:grid-cols-2 gap-8">
+          <div>
+            <img src="data/1w.gif" alt="With Sim-Real Hybrid" class="w-full rounded-lg shadow-md">
+            <p class="text-center mt-3 text-gray-600">With Sim-Real Hybrid</p>
+          </div>
+          <div>
+            <img src="data/1wo.gif" alt="Without Sim-Real Hybrid" class="w-full rounded-lg shadow-md">
+            <p class="mt-3 text-gray-600">Without Sim-Real Hybrid</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16">
+    <div class="max-w-7xl mx-auto">
+
+      <!-- 6DoF Trajectory Extraction -->
+      <div class="mt-20 bg-white p-8 rounded-2xl shadow-lg">
+        <h3 class="text-2xl font-bold text-center mb-8">Direct 6-DoF Trajectory Extraction</h3>
+        <p class="text-gray-600 mb-8">We apply Gen6D, an off-the-shelf zero-shot 6-DoF pose estimator, to generated video frames to recover the full 6-DoF motion trajectory of the robot end-effector.</p>
+        <div class="flex justify-center">
+          <img src="figures/fig-primitive_execute.pdf" alt="6DoF Trajectory Extraction" class="w-full max-w-4xl rounded-lg shadow-md">
+        </div>
+      </div>
+      </div>
+  </section>
+  
+  
+  
+  <!-- Data Section -->
+  <section id="data" class="bg-gray-50 py-16 px-6">
+    <div class="max-w-7xl mx-auto">
+<!--  <h2 class="section-title">Data Collection & Annotation</h2>-->
+      <h2 class="text-3xl font-bold text-center mb-12">Data Collection & Annotation</h2>
+      <div class="grid lg:grid-cols-2 gap-12 items-start">
+        <div>
+          <h3 class="text-2xl font-bold mb-6">Multi-View Data Collection</h3>
+          
+          <ul class="space-y-4 text-gray-700 text-lg">
+            <li class="flex items-start">
+              <span class="text-purple-600 mr-3 mt-1">📹</span>
+              <strong>Five synchronized views</strong> from RealSense cameras capture full robot embodiment.
+            </li>
+            <li class="flex items-start">
+              <span class="text-purple-600 mr-3 mt-1">🧩</span>
+              <strong>78 high-quality primitives</strong> including pick, place, open, close, push, pull, etc.
+            </li>
+            <li class="flex items-start">
+              <span class="text-purple-600 mr-3 mt-1">⚡</span>
+              <strong>5× annotation efficiency</strong>: One instruction labels all five views simultaneously.
+            </li>
+            <li class="flex items-start">
+              <span class="text-purple-600 mr-3 mt-1">🌐</span>
+              <strong>Hybrid sim-real data</strong>: Real-world data augmented with simulation for scalability.
+            </li>
+            <li class="flex items-start">
+              <span class="text-purple-600 mr-3 mt-1">🧠</span>
+              <strong>Manual collection</strong>: All data collected by co-authors for maximum quality.
+            </li>
+          </ul>
+        </div>
+        <div>
+          <img src="figures/fig-environment.jpeg" alt="Multi-view data collection" class="w-full rounded-xl shadow-lg mb-6">
+          <img src="figures/fig-data_annotation.png" alt="Annotation interface" class="w-full rounded-xl shadow-lg">
+          <p class="text-center text-sm text-gray-500 mt-2">Our annotation interface displays five synchronized views with single-text labeling</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  
+
+  <!-- Demo Section -->
+  <section id="demo" class="bg-gradient-to-r from-purple-600 to-blue-600 text-white py-16 px-6">
+    <div class="max-w-4xl mx-auto text-center">
+      <h2 class="text-3xl font-bold mb-6">Watch the Demo</h2>
+      <p class="text-xl mb-8 opacity-90">See how PrimitiveWorld enables real-time, closed-loop robotic control with compositional generalization.</p>
+      <div class="aspect-w-16 aspect-h-9 mb-8 mx-auto max-w-4xl">
+        <img src="https://placehold.co/800x450/1a1a1a/ffffff?text=YouTube+Demo+Video+Coming+Soon.." alt="Demo video placeholder" class="w-full rounded-xl shadow-2xl">
+      </div>
+      <a href="https://youtube.com/video-demo-link" class="bg-white text-purple-700 px-8 py-3 rounded-lg font-semibold inline-block hover:bg-gray-100 transition">
+        ▶️ Watch on YouTube
+      </a>
+    </div>
+  </section>
+
+
+  <!-- Footer -->
+  <footer class="bg-gray-900 text-gray-300 py-12 px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid md:grid-cols-3 gap-8">
+        <div>
+          <h3 class="text-white text-xl font-bold mb-4">PrimitiveWorld</h3>
+          <p class="mb-4">A primitive-enabled world model for efficient, real-time, and compositional embodied intelligence.</p>
+          <div class="flex space-x-4">
+            <a href="https://github.com/qiaosun22/PrimitiveWorld/" class="text-gray-400 hover:text-white">GitHub</a>
+            <a href="https://arxiv.org/abs/your-paper-id" class="text-gray-400 hover:text-white">Paper</a>
+            <a href="#demo" class="text-gray-400 hover:text-white">Demo</a>
+          </div>
+        </div>
+        <div>
+          <h3 class="text-white font-semibold mb-4">Key Features</h3>
+          <ul class="space-y-2">
+            <li><a href="#overview" class="hover:text-white">Cerebro-Cerebellar Hierarchy</a></li>
+            <li><a href="#method" class="hover:text-white">Start-Goal Heatmap Guidance</a></li>
+            <li><a href="#data" class="hover:text-white">Hybrid Sim-Real Dataset</a></li>
+            <li><a href="#results" class="hover:text-white">Compositional Generalization</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-white font-semibold mb-4">Citation</h3>
+          <pre class="text-sm bg-gray-800 p-4 rounded overflow-x-auto">
+@misc{sun2025learningprimitiveembodiedworld,
+title={Learning Primitive Embodied World Models: Towards Scalable Robotic Learning}, 
+author={Qiao Sun and Liujia Yang and Wei Tang and Wei Huang and Kaixin Xu and Yongchao Chen and Mingyu Liu and Jiange Yang and Haoyi Zhu and Yating Wang and Tong He and Yilun Chen and Xili Dai and Nanyang Ye and Qinying Gu},
+year={2025},
+eprint={2508.20840},
+archivePrefix={arXiv},
+primaryClass={cs.RO},
+url={https://arxiv.org/abs/2508.20840}, 
+}</pre>
+        </div>
+      </div>
+      <div class="border-t border-gray-800 mt-8 pt-8 text-center text-sm">
+        © 2025 PrimitiveWorld Project. Built with ❤️ for embodied AI research.
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- JavaScript for GIF Grid -->
+  <script>
+    // List of GIF files to display
+    const gifFiles = [
+      'imageData (3).gif',
+      'imageData (4).gif',
+      'imageData (7).gif',
+      'imageData (10).gif',
+      'imageData (11).gif',
+      'imageData (12).gif',
+      'imageData (13).gif',
+//    'imageData (14).gif',
+//    'imageData (15).gif',
+//    'imageData (16).gif',
+      'imageData (17).gif',
+      'imageData (18).gif',
+      'imageData (19).gif',
+      'imageData (20).gif',
+      'imageData (21).gif',
+      'imageData (22).gif',
+//    'imageData (23).gif',
+//    'imageData (24).gif',
+//    'imageData (25).gif',
+//    'imageData (26).gif',
+//    'imageData (27).gif',
+//    'imageData (28).gif',
+//    'imageData (29).gif',
+//    'imageData (30).gif',
+      'imageData (31).gif',
+      'imageData (32).gif',
+      'imageData (33).gif',
+      'imageData (34).gif',
+      'imageData (35).gif',
+      'imageData (36).gif',
+      'imageData (37).gif',
+      'imageData (38).gif',
+      'imageData (39).gif',
+      'imageData (40).gif',
+      'imageData (41).gif',
+      'imageData (42).gif',
+      'imageData (43).gif',
+      'imageData (44).gif',
+      'imageData (45).gif',
+      'imageData (46).gif',
+      'imageData (47).gif',
+      'imageData (48).gif',
+      'imageData (49).gif',
+      'imageData (50).gif',
+      'imageData (51).gif',
+      'imageData (52).gif',
+      'imageData (53).gif',
+      'imageData (54).gif',
+      'imageData (55).gif',
+      'imageData (56).gif',
+      'imageData (57).gif',
+      'imageData (58).gif',
+      'imageData (59).gif',
+      'imageData (60).gif',
+      'imageData (61).gif',
+      'imageData (62).gif',
+      'imageData (63).gif',
+      'imageData (64).gif',
+      'imageData (65).gif',
+      'imageData (66).gif',
+      'imageData (67).gif',
+      'imageData (68).gif',
+      'imageData (69).gif',
+      'imageData (70).gif',
+      'imageData (71).gif',
+      'imageData (72).gif',
+      'imageData (73).gif',
+      'imageData (74).gif',
+      'imageData (75).gif'
+    ];
+    
+    const container = document.getElementById('gifGrid');
+    
+    gifFiles.forEach(filename => {
+      const li = document.createElement('li');
+      li.className = 'gif-item';
+      const img = document.createElement('img');
+      img.src = `data/${filename}`;
+      img.alt = `Generated video: ${filename}`;
+      img.loading = "lazy";
+      img.onerror = () => {
+        img.src = 'https://via.placeholder.com/300x200?text=Video+Not+Found';
+        img.alt = 'Video not found';
+      };
+      li.appendChild(img);
+      container.appendChild(li);
+    });
+  </script>
+
+</body>
+</html>
